@@ -1,0 +1,73 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Breadcrumb from "../components/Breadcrumb.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import ShareButtons from "../components/ShareButtons.astro";
+
+interface Props {
+  frontmatter: {
+    title: string;
+    date: string;
+    description: string;
+    tags?: string[];
+    image?: string;
+    author?: string;
+  };
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { frontmatter, headings } = Astro.props;
+const formattedDate = new Date(frontmatter.date).toLocaleDateString("ja-JP", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+const currentUrl = Astro.url.href;
+
+const breadcrumbItems = [
+  { label: "ホーム", href: "/" },
+  { label: frontmatter.title },
+];
+---
+
+<BaseLayout
+  title={`${frontmatter.title} | My Blog`}
+  description={frontmatter.description}
+  image={frontmatter.image}
+  type="article"
+  publishedDate={frontmatter.date}
+  author={frontmatter.author}
+  tags={frontmatter.tags}
+>
+  <Breadcrumb items={breadcrumbItems} />
+
+  <article>
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold leading-tight mb-4">{frontmatter.title}</h1>
+      <div class="flex items-center gap-4 text-gray-500 dark:text-gray-400 text-sm">
+        <time datetime={frontmatter.date}>{formattedDate}</time>
+        {frontmatter.author && (
+          <span>by {frontmatter.author}</span>
+        )}
+      </div>
+      {frontmatter.tags && frontmatter.tags.length > 0 && (
+        <div class="flex gap-2 mt-3 flex-wrap">
+          {frontmatter.tags.map((tag: string) => (
+            <span class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full">
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <ShareButtons title={frontmatter.title} url={currentUrl} />
+  </article>
+</BaseLayout>

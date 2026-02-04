@@ -1,0 +1,66 @@
+---
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const encodedTitle = encodeURIComponent(title);
+const encodedUrl = encodeURIComponent(url);
+---
+
+<div class="flex items-center gap-3 mt-10 pt-6 border-t border-gray-200 dark:border-gray-700">
+  <span class="text-sm font-medium text-gray-500 dark:text-gray-400">共有:</span>
+  <a
+    href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-sm transition-colors"
+    aria-label="Xで共有"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    X
+  </a>
+  <a
+    href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-sm transition-colors"
+    aria-label="Facebookで共有"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    Facebook
+  </a>
+  <a
+    href={`https://b.hatena.ne.jp/entry/${encodedUrl}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-sm transition-colors"
+    aria-label="はてなブックマークに追加"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.47 21.2c.43-.42.65-.97.65-1.64 0-.67-.22-1.22-.65-1.65a2.2 2.2 0 00-1.62-.64c-.63 0-1.17.21-1.6.64-.44.43-.66.98-.66 1.65s.22 1.22.66 1.64c.43.43.97.64 1.6.64.65 0 1.19-.21 1.62-.64zM17.22 16h3.5V2h-3.5v14zM0 2v14h3.5V9.75h2.8L9.5 16h4.2l-3.9-6.6c.93-.35 1.67-.88 2.21-1.6.55-.7.82-1.55.82-2.55 0-1.5-.5-2.6-1.5-3.3S9 .99 7.2.99H0zm3.5 5V5h3.3c.76 0 1.33.15 1.7.44.38.3.56.73.56 1.28s-.18.98-.55 1.27c-.38.3-.95.45-1.7.45H3.5z"/></svg>
+    Hatena
+  </a>
+  <button
+    id="copy-link"
+    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-sm transition-colors cursor-pointer"
+    aria-label="リンクをコピー"
+    data-url={url}
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+    <span id="copy-text">コピー</span>
+  </button>
+</div>
+
+<script>
+  document.getElementById("copy-link")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const url = btn.dataset.url || window.location.href;
+    await navigator.clipboard.writeText(url);
+    const text = document.getElementById("copy-text");
+    if (text) {
+      text.textContent = "コピー済み";
+      setTimeout(() => { text.textContent = "コピー"; }, 2000);
+    }
+  });
+</script>

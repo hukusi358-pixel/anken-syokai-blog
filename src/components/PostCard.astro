@@ -1,0 +1,41 @@
+---
+interface Props {
+  title: string;
+  date: string;
+  description?: string;
+  slug: string;
+  tags?: string[];
+}
+
+const { title, date, description, slug, tags } = Astro.props;
+const formattedDate = new Date(date).toLocaleDateString("ja-JP", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<a href={`/posts/${slug}`} class="block group">
+  <article class="p-5 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary/50 dark:hover:border-primary/50 transition-colors">
+    <h2 class="text-lg font-semibold group-hover:text-primary transition-colors mb-1">
+      {title}
+    </h2>
+    <time class="text-sm text-gray-500 dark:text-gray-400" datetime={date}>
+      {formattedDate}
+    </time>
+    {description && (
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
+        {description}
+      </p>
+    )}
+    {tags && tags.length > 0 && (
+      <div class="flex gap-2 mt-3 flex-wrap">
+        {tags.map((tag) => (
+          <span class="bg-primary/10 text-primary text-xs font-medium px-2 py-0.5 rounded-full">
+            {tag}
+          </span>
+        ))}
+      </div>
+    )}
+  </article>
+</a>
